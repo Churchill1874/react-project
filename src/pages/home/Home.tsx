@@ -160,11 +160,11 @@ const Home: React.FC = () => {
                   </div>
                   <div className="menu-icon-text">国际政治</div>
                 </Link>
-                <Link to={'/news/society'} className="menu-icon">
+                <Link to={'/voteList'} className="menu-icon">
                   <div className="menu-icon-image">
-                    <img src="/assets/icons/society.png" alt="社会瓜" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+                    <img src="/assets/icons/vote.png" alt="投票" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
                   </div>
-                  <div className="menu-icon-text">社会瓜</div>
+                  <div className="menu-icon-text">投票</div>
                 </Link>
                 <div className="menu-icon" onClick={() => { window.location.href = '/pages/about-us.html' }}>
                   <div className="menu-icon-image">
