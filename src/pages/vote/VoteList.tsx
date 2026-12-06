@@ -62,12 +62,19 @@ const VoteList: React.FC = () => {
         <meta name="description" content="灰亚新闻投票专区：东南亚生活、工作、时事热点话题投票，查看实时票数与大家的观点。" />
         <link rel="canonical" href="https://grayasia.com/voteList" />
       </Helmet>
-      <div className="vote-list-page-header" onClick={() => navigate(-1)}>
-        <span style={{ color: 'gray', paddingRight: 5 }}>
+      <div className="vote-page-header">
+        <span className="vote-page-back" onClick={() => navigate(-1)}>
           <LeftOutline fontSize={18} />
           返回
         </span>
-        <span style={{ fontWeight: 'bold' }}>投票</span>
+        <span className="vote-page-title">投票互动</span>
+        <span className="vote-page-placeholder" />
+      </div>
+
+      <div className="vote-list-banner">
+        <div className="banner-title">投票互动</div>
+        <div className="banner-sub">说出你的观点，看看大家怎么选</div>
+        <span className="banner-icon">🗳️</span>
       </div>
 
       <CapsuleTabs activeKey={tab} onChange={changeTab}>

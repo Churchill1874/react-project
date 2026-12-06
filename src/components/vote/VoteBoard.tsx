@@ -70,8 +70,9 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
   return (
     <div className="vote-board">
       <div className="vote-board-tip">
-        {vote.multiSelect ? '多选' : '单选'}
-        {!vote.ended && (hasVoted ? ' · 截止前可以改票' : ' · 选择后点击投票')}
+        <span className="vote-board-type">{vote.multiSelect ? '多选' : '单选'}</span>
+        {!vote.ended && <span>{hasVoted ? '截止前可以改票' : '选择后点击投票'}</span>}
+        {vote.ended && <span>投票已截止，以下为最终结果</span>}
       </div>
 
       {vote.options.map((option) => {
@@ -106,15 +107,16 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
               <div className="vote-option-text">
                 <div className="vote-option-content">
                   {option.content}
+                  {isLeading && <span className="vote-option-leading">领先</span>}
                   {isMine && <span className="vote-option-mine">我的选择</span>}
                 </div>
-                <div className="vote-option-stat">
-                  {option.voteCount || 0} 票 · {percent}%
-                </div>
+                <div className="vote-option-stat">{option.voteCount || 0} 票</div>
               </div>
 
-              <div className={`vote-option-check ${vote.multiSelect ? 'square' : ''}`}>
-                {isSelected && <CheckCircleFill fontSize={20} color="#1677ff" />}
+              <div className={`vote-option-percent ${isLeading ? 'leading' : ''}`}>{percent}%</div>
+
+              <div className={`vote-option-check ${vote.multiSelect ? 'square' : ''} ${isSelected ? 'checked' : ''}`}>
+                {isSelected && <CheckCircleFill fontSize={22} color="#1677ff" />}
               </div>
             </div>
           </div>

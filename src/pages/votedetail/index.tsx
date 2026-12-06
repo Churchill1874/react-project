@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Card, DotLoading, Image, ImageViewer, Skeleton, Tag } from 'antd-mobile';
+import { Card, DotLoading, Image, ImageViewer, Skeleton } from 'antd-mobile';
 import { LeftOutline, MessageOutline } from 'antd-mobile-icons';
-import { FcReading } from 'react-icons/fc';
 import { Helmet } from 'react-helmet-async';
 import dayjs from 'dayjs';
 import Comment from '@/components/comment/Comment';
@@ -87,14 +86,15 @@ const VoteDetail: React.FC = () => {
     : null;
 
   return (
-    <div style={{ height: '100vh', overflowY: 'auto', overflowX: 'hidden', padding: '0px 5px', boxSizing: 'border-box' }}>
+    <div className="vote-detail-page">
       {/* 顶部返回栏 */}
-      <div onClick={() => navigate(-1)} style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-        <span style={{ paddingRight: '5px', color: 'gray', fontSize: '16px' }}>
+      <div className="vote-page-header">
+        <span className="vote-page-back" onClick={() => navigate(-1)}>
           <LeftOutline fontSize={18} />
           返回
         </span>
-        <span style={{ color: 'black', fontSize: '16px', fontWeight: 'bold' }}>投票</span>
+        <span className="vote-page-title">投票详情</span>
+        <span className="vote-page-placeholder" />
       </div>
 
       {!vote && !notFound && (
@@ -143,9 +143,10 @@ const VoteDetail: React.FC = () => {
 
             <div className="vote-detail-meta">
               <span className={`vote-status-tag ${vote.ended ? 'ended' : 'going'}`}>{vote.ended ? '已截止' : '进行中'}</span>
-              {vote.isTop && <Tag color="#a05d29">置顶</Tag>}
-              <span>统计截止：{dayjs(vote.deadline).format('YYYY-MM-DD HH:mm')}</span>
-              {!vote.ended && <span style={{ color: '#fa8c16' }}>{remainText(vote.deadline)}</span>}
+              {vote.isTop && <span className="vote-pill top">置顶</span>}
+              {!vote.ended && <span className="vote-pill remain">{remainText(vote.deadline)}</span>}
+              <span className="vote-pill">截止 {dayjs(vote.deadline).format('YYYY-MM-DD HH:mm')}</span>
+              <span className="vote-pill">发布于 {dayjs(vote.createTime).format('YYYY-MM-DD')}</span>
             </div>
 
             {vote.coverImagePath && (
@@ -163,20 +164,25 @@ const VoteDetail: React.FC = () => {
             )}
 
             <div className="vote-detail-stats">
-              <span>共 {vote.voterCount} 人参与</span>
-              <span>发布于 {dayjs(vote.createTime).format('YYYY-MM-DD')}</span>
+              <div className="vote-detail-stat">
+                <div className="num">{vote.voterCount || 0}</div>
+                <div className="label">参与人数</div>
+              </div>
+              <div className="vote-detail-stat">
+                <div className="num">{vote.viewCount || 0}</div>
+                <div className="label">浏览</div>
+              </div>
+              <div className="vote-detail-stat">
+                <div className="num">{vote.commentsCount || 0}</div>
+                <div className="label">评论</div>
+              </div>
             </div>
 
             <VoteBoard vote={vote} onVoted={handleVoted} />
 
-            <div className="topic-button-info-inner" style={{ display: 'flex', gap: 16, margin: '14px 0 4px', fontSize: 13, color: '#666' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <FcReading fontSize={17} />
-                {vote.viewCount}
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <MessageOutline fontSize={17} />共 {vote.commentsCount} 条评论
-              </span>
+            <div className="vote-detail-comment-title">
+              <MessageOutline fontSize={17} />
+              大家的观点（{vote.commentsCount || 0}）
             </div>
 
             <Comment needCommentPoint={false} commentPointId={null} setVote={setVote} newsId={id} newsType={10} ref={null} />

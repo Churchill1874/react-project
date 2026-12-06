@@ -18,9 +18,11 @@ const VoteListCard: React.FC<Props> = ({ vote, maxOptions = 3, onClick }) => {
   const restCount = vote.options.length - shown.length;
   // 只要有一个选项带图，所有选项都留出图片位置，保证文字对齐
   const hasOptionImage = shown.some((o) => !!o.imagePath);
+  // 票数最高的选项高亮
+  const maxCount = Math.max(0, ...vote.options.map((o) => o.voteCount || 0));
 
   return (
-    <Link to={`/vote/${vote.id}`} className="vote-list-card" onClick={onClick}>
+    <Link to={`/vote/${vote.id}`} className={`vote-list-card ${vote.ended ? 'ended' : ''}`} onClick={onClick}>
       <div className="vote-list-head">
         {vote.coverImagePath && (
           <div className="vote-list-cover">
@@ -33,9 +35,9 @@ const VoteListCard: React.FC<Props> = ({ vote, maxOptions = 3, onClick }) => {
           </div>
           <div className="vote-list-meta">
             <span className={`vote-status-tag ${vote.ended ? 'ended' : 'going'}`}>{vote.ended ? '已截止' : '进行中'}</span>
-            {vote.isTop && <span style={{ color: '#a05d29' }}>置顶</span>}
-            <span>{vote.voterCount} 人参与</span>
-            {!vote.ended && <span style={{ color: '#fa8c16' }}>{remainText(vote.deadline)}</span>}
+            {vote.isTop && <span className="vote-pill top">置顶</span>}
+            <span className="vote-pill">{vote.voterCount} 人参与</span>
+            {!vote.ended && <span className="vote-pill remain">{remainText(vote.deadline)}</span>}
           </div>
         </div>
       </div>
@@ -43,8 +45,9 @@ const VoteListCard: React.FC<Props> = ({ vote, maxOptions = 3, onClick }) => {
       <div className="vote-list-options">
         {shown.map((o) => {
           const percent = votePercent(o.voteCount, vote.voterCount);
+          const isLeading = maxCount > 0 && o.voteCount === maxCount;
           return (
-            <div className={`vote-mini-option ${hasOptionImage ? 'with-image' : ''}`} key={o.id}>
+            <div className={`vote-mini-option ${hasOptionImage ? 'with-image' : ''} ${isLeading ? 'leading' : ''}`} key={o.id}>
               <div className="vote-mini-bar" style={{ width: `${Math.min(percent, 100)}%` }} />
               <div className="vote-mini-text">
                 <span className="vote-mini-label">

@@ -36,6 +36,8 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
   // 添加连接状态跟踪
   const isConnectingRef = useRef(false);
   const currentTokenRef = useRef<string | null>(null);
+  // 主动断开的客户端（登录/退出切换 token 时），这些客户端断开时不提示用户
+  const manualClosedRef = useRef(new WeakSet<Client>());
 
   const pushChatMessageToMap = useStore.getState().pushChatMessageToMap;
   const updatePrivateChatList = useStore.getState().updatePrivateChatList;
@@ -115,6 +117,7 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
 
     // 断开客户端连接
     if (client) {
+      manualClosedRef.current.add(client);
       try {
         if (client.connected || client.active) {
           client.deactivate();
@@ -182,6 +185,7 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
 
     stompClient.onConnect = () => {
       Toast.clear(); // ← 连上后清掉断线提示，加在 onConnect 最开始
+      hasConnected = true;
       clientRef.current = stompClient;
 
       //console.log('StompProvider: Connected successfully');
@@ -311,6 +315,13 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
       isConnectingRef.current = false;
     };
 
+    // 连接意外断开（网络问题、服务端重启等）才提示；主动切换连接时不提示
+    let hasConnected = false;
+    stompClient.onWebSocketClose = () => {
+      if (!hasConnected || manualClosedRef.current.has(stompClient)) return;
+      Toast.show({ content: '连接已断开，正在重连...', duration: 0, icon: 'fail' });
+    };
+
     stompClient.onWebSocketError = (error) => {
       console.error('WebSocket error:', error);
       console.log('设置connected为false');   // ← 加这行
@@ -332,8 +343,7 @@ export const StompProvider = ({ children }: { children: ReactNode }) => {
         clearInterval(timer);
         setConnected(false);
         isConnectingRef.current = false;
-        Toast.show({ content: '连接已断开，正在重连...', duration: 0, icon: 'fail' }); // ← 加这行
-
+        // onDisconnect 只在主动 deactivate 时触发（如登录后切换 token），不提示
       };
       //console.log('StompProvider: Client activation initiated');
     } catch (error) {

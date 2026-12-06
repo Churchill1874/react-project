@@ -37,7 +37,7 @@ const HomeVote: React.FC = () => {
   return (
     <div className="home-vote-section">
       <div className="v2-section-title home-vote-header" style={{ fontWeight: 'bold' }}>
-        <span>🗳️ 投票</span>
+        <span className="home-vote-title">🗳️ 投票互动</span>
         <span className="home-vote-more" onClick={() => navigate('/voteList')}>
           更多投票 ›
         </span>

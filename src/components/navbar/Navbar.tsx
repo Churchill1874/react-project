@@ -8,6 +8,7 @@ import {
   AiOutlineTeam,
   AiOutlineMessage,
   AiOutlineUser,
+  AiOutlineBarChart,
 } from 'react-icons/ai';
 import useStore from '@/zustand/store';
 
@@ -24,6 +25,7 @@ const MENU_ITEMS: { key: string; title: string; icon: React.ReactNode }[] = [
   { key: 'home', title: '首页', icon: <AiOutlineHome size={20} /> },
   { key: 'news', title: '新闻', icon: <AiOutlineRead size={20} /> },
   { key: 'groupChat', title: '聊天大厅', icon: <AiOutlineTeam size={20} /> },
+  { key: 'voteList', title: '投票互动', icon: <AiOutlineBarChart size={20} /> },
   { key: 'message', title: '消息', icon: <AiOutlineMessage size={20} /> },
   { key: 'personal', title: '个人', icon: <AiOutlineUser size={20} /> },
 ];
