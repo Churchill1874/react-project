@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Image, ImageViewer, Toast } from 'antd-mobile';
+import { Button, Dialog, Image, ImageViewer, Toast } from 'antd-mobile';
 import { CheckCircleFill } from 'antd-mobile-icons';
 import { useNavigate } from 'react-router-dom';
 import { VoteType, VoteSubmit_Request, votePercent } from '@/components/vote/api';
@@ -26,14 +26,15 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
     setSelected(myIds);
   }, [myIds]);
 
+  // 每人只能投一次，投过之后不能再改
   const hasVoted = myIds.length > 0;
-  const sameAsMine = selected.length === myIds.length && selected.every((id) => myIds.includes(id));
+  const locked = vote.ended || hasVoted;
 
   // 当前领先的票数，用来高亮第一名
   const maxCount = Math.max(0, ...vote.options.map((o) => o.voteCount || 0));
 
   const toggle = (optionId: string) => {
-    if (vote.ended) return;
+    if (locked) return;
     if (vote.multiSelect) {
       setSelected((prev) => (prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]));
     } else {
@@ -51,11 +52,23 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
       Toast.show({ content: '请先选择选项' });
       return;
     }
+    const names = vote.options
+      .filter((o) => selected.includes(String(o.id)))
+      .map((o) => `「${o.content}」`)
+      .join('、');
+    const confirmed = await Dialog.confirm({
+      title: '确认投票',
+      content: `确认投给 ${names}？投出后不能修改。`,
+      confirmText: '确认投票',
+      cancelText: '再想想',
+    });
+    if (!confirmed) return;
+
     setSubmitting(true);
     try {
       const resp = await VoteSubmit_Request({ voteId: vote.id, optionIds: selected });
       if (resp.code === 0 && resp.data) {
-        Toast.show({ icon: 'success', content: hasVoted ? '改票成功' : '投票成功' });
+        Toast.show({ icon: 'success', content: '投票成功' });
         onVoted(resp.data);
       }
     } finally {
@@ -63,15 +76,15 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
     }
   };
 
-  let buttonText = hasVoted ? '确认改票' : '投 票';
-  if (vote.ended) buttonText = '投票已截止';
-  else if (hasVoted && sameAsMine) buttonText = '已投票（可重新选择后改票）';
+  let buttonText = '投 票';
+  if (hasVoted) buttonText = '你已投票';
+  else if (vote.ended) buttonText = '投票已截止';
 
   return (
     <div className="vote-board">
       <div className="vote-board-tip">
         <span className="vote-board-type">{vote.multiSelect ? '多选' : '单选'}</span>
-        {!vote.ended && <span>{hasVoted ? '截止前可以改票' : '选择后点击投票'}</span>}
+        {!vote.ended && <span>{hasVoted ? '你已投票，结果如下' : '每人只能投一次，投出后不能修改'}</span>}
         {vote.ended && <span>投票已截止，以下为最终结果</span>}
       </div>
 
@@ -85,7 +98,7 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
         return (
           <div
             key={id}
-            className={`vote-option ${isSelected ? 'selected' : ''} ${vote.ended ? 'disabled' : ''}`}
+            className={`vote-option ${isSelected ? 'selected' : ''} ${locked ? 'disabled' : ''}`}
             onClick={() => toggle(id)}
           >
             {/* 结果进度条（底层） */}
@@ -129,7 +142,7 @@ const VoteBoard: React.FC<Props> = ({ vote, onVoted }) => {
         shape="rounded"
         className="vote-submit"
         loading={submitting}
-        disabled={vote.ended || selected.length === 0 || (hasVoted && sameAsMine)}
+        disabled={locked || selected.length === 0}
         onClick={submit}
       >
         {buttonText}

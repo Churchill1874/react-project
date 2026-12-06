@@ -73,7 +73,7 @@ const VoteList: React.FC = () => {
 
       <div className="vote-list-banner">
         <div className="banner-title">投票互动</div>
-        <div className="banner-sub">说出你的观点，看看大家怎么选</div>
+        <div className="banner-sub">不用实名认证，自由发言，说出你的观点</div>
         <span className="banner-icon">🗳️</span>
       </div>
 
