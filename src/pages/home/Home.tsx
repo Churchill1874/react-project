@@ -273,7 +273,7 @@ const Home: React.FC = () => {
                 {company?.companyNameList &&
                   <div className="other-companies">
                     <div className="other-companies-title">我们还在追踪以下公司：
-                      {company.companyNameList.map((c, index) => {
+                      {company.companyNameList.slice(0, 3).map((c, index) => {
                         return (
                           <span key={index} className="company-tag">{c}</span>
                         );
