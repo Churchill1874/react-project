@@ -140,6 +140,7 @@ const SoutheastAsiaInfo: React.FC<SoutheastAsiaPropsType & { commentRef: any }> 
                         width={300}
                         height={200}
                         src={getImgUrl(imagePath)}
+                        referrerPolicy="no-referrer"
                         onClick={showImage}
                       />
                     </Swiper.Item>

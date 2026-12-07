@@ -162,6 +162,7 @@ const SoutheastAsia: React.FC = () => {
                             src={getImgUrl(southeastAsiaNews.imagePath?.split('||').filter(Boolean)[0] || '')}
                             alt="Example"
                             fit="contain"
+                            referrerPolicy="no-referrer"
                           />
                         </div>
                       )}
