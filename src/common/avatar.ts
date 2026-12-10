@@ -10,7 +10,7 @@ export const MALE_AVATAR_MAX = 10;
 /** 女生头像起始编号 */
 export const FEMALE_AVATAR_START = 51;
 /** 当前女生头像最大编号 */
-export const FEMALE_AVATAR_MAX = 55;
+export const FEMALE_AVATAR_MAX = 58;
 
 const range = (start: number, end: number) =>
   Array.from({ length: Math.max(0, end - start + 1) }, (_, i) => String(start + i));
