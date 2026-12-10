@@ -15,6 +15,8 @@ import {
 import { Request_GetVerficationCode, Request_Register, Request_Login } from '@/pages/login/api';
 import dayjs from 'dayjs';
 import useStore from '@/zustand/store';
+import avatars, { DEFAULT_MALE_AVATAR, DEFAULT_FEMALE_AVATAR } from '@/common/avatar';
+import AvatarPicker from '@/components/avatarpicker/AvatarPicker';
 // 解决中文输入法重复问题：拼音上屏前不向 Form 提交值
 interface ImeInputProps {
   value?: string;
@@ -109,6 +111,29 @@ const BirthPicker: React.FC<{ value?: string; onChange?: (val: string) => void }
   );
 };
 
+// 注册页头像选择：显示当前头像，点击弹出男女分区选择
+const AvatarField: React.FC<{ value?: string; onChange?: (val: string) => void; gender?: number }> = ({ value, onChange, gender }) => {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <div className="avatar-field" onClick={() => setOpen(true)}>
+        {value
+          ? <img className="avatar-field__img" src={avatars[value]} alt="头像" />
+          : <span className="avatar-field__empty">+</span>}
+        <span className="avatar-field__text">{value ? '点击更换头像' : '点击选择头像'}</span>
+        <span className="avatar-field__arrow">›</span>
+      </div>
+      <AvatarPicker
+        visible={open}
+        value={value}
+        firstGender={gender}
+        onSelect={(id) => { onChange?.(id); setOpen(false); }}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
+
 interface RegisterType {
   account: string;
   name: string;
@@ -116,6 +141,7 @@ interface RegisterType {
   gender: number;
   campType: number;
   birth: string;
+  avatarPath: string;
   verificationCode: string;
 }
 
@@ -134,6 +160,16 @@ const Login: React.FC = () => {
 
   const [loginForm] = Form.useForm();
   const [registerForm] = Form.useForm();
+  const registerGender = Form.useWatch('gender', registerForm);
+  // 用户是否手动选过头像；没选过时，跟随性别自动给默认头像
+  const avatarPicked = React.useRef(false);
+
+  const onRegisterValuesChange = (changed: Partial<RegisterType>) => {
+    if ('avatarPath' in changed) avatarPicked.current = true;
+    if ('gender' in changed && !avatarPicked.current) {
+      registerForm.setFieldValue('avatarPath', changed.gender === 0 ? DEFAULT_FEMALE_AVATAR : DEFAULT_MALE_AVATAR);
+    }
+  };
 
   const captchaImageExchange = async () => {
     const verification = await Request_GetVerficationCode();
@@ -199,13 +235,67 @@ const Login: React.FC = () => {
     if (key === 'login') loginForm.resetFields();
     else {
       registerForm.resetFields();
+      avatarPicked.current = false;
     }
   };
 
+  // 报头日期：2026年12月11日 星期五
+  const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+  const now = dayjs();
+  const dateLine = `${now.format('YYYY年M月D日')} 星期${weekNames[now.day()]}`;
+
   return (
     <div className="login-page">
-      <div className="login-bg-circle login-bg-circle--tl" />
-      <div className="login-bg-circle login-bg-circle--br" />
+      {/* ===== 顶部报头 + 3D 地球 ===== */}
+      <div className="login-hero">
+        <div className="login-hero__grid" />
+        <div className="login-hero__glow" />
+
+        <div className="login-globe">
+          <div className="login-globe__core" />
+          <div className="login-globe__spin">
+            <i className="login-globe__ring login-globe__ring--m1" />
+            <i className="login-globe__ring login-globe__ring--m2" />
+            <i className="login-globe__ring login-globe__ring--m3" />
+            <i className="login-globe__ring login-globe__ring--m4" />
+            <i className="login-globe__ring login-globe__ring--eq" />
+          </div>
+          <div className="login-globe__orbit">
+            <i className="login-globe__sat" />
+          </div>
+          <i className="login-globe__ping login-globe__ping--1" />
+          <i className="login-globe__ping login-globe__ping--2" />
+          <i className="login-globe__ping login-globe__ping--3" />
+        </div>
+
+        <div className="login-masthead">
+          <div className="login-masthead__meta">
+            <span>{dateLine}</span>
+            <span className="login-masthead__live"><i />LIVE</span>
+          </div>
+          <div className="login-masthead__brand">
+            <img src="/assets/logo/logo1.png" alt="logo" className="login-masthead__logo" />
+            <div>
+              <div className="login-masthead__name">灰亚新闻</div>
+              <div className="login-masthead__en">GRAYASIA NEWS</div>
+            </div>
+          </div>
+          <div className="login-masthead__rule" />
+        </div>
+
+        <div className="login-ticker">
+          <span className="login-ticker__tag">速递</span>
+          <div className="login-ticker__track">
+            <div className="login-ticker__inner">
+              {[0, 1].map(k => (
+                <span key={k}>
+                  灰产资讯<em>·</em>公司内部动态追踪<em>·</em>东南亚新闻<em>·</em>国际政闻<em>·</em>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Loading 弹窗 */}
       <CenterPopup
@@ -218,36 +308,43 @@ const Login: React.FC = () => {
         }}
       >
         <SpinLoading style={{ '--size': '48px' }} color="primary" />
-        <div style={{ marginTop: 12, fontSize: 16, color: '#6b91c7' }}>正在登录中...</div>
+        <div style={{ marginTop: 12, fontSize: 15, color: '#1e3a5f', letterSpacing: 1 }}>正在登录中...</div>
       </CenterPopup>
 
+      <div className="login-stage">
       <div className="login-card">
+        <i className="login-card__beam" />
 
-        {/* Logo */}
-        <div className="login-logo">
-          <img src="/assets/logo/logo1.png" alt="logo" className="login-logo__img" />
-          <div className="login-logo__name">灰亚新闻</div>
+        <div className="login-card__head">
+          <div className="login-card__title">
+            {activeTab === 'login' ? '欢迎回来' : '加入灰亚'}
+          </div>
+          <div className="login-card__sub">
+            {activeTab === 'login' ? '登录账号，继续追踪第一手资讯' : '注册账号，参与评论、投票与讨论'}
+          </div>
         </div>
 
         {/* Tab 栏 */}
         <div className="login-tab-bar">
+          <div className="login-tab-indicator" style={{ transform: `translateX(${activeTab === 'login' ? '0' : '100%'})` }} />
           <button
+            type="button"
             className={`login-tab-btn${activeTab === 'login' ? ' login-tab-btn--active' : ''}`}
             onClick={() => handleTabChange('login')}
           >
-            登录<span className="login-tab-dot" />
+            登录
           </button>
           <button
+            type="button"
             className={`login-tab-btn${activeTab === 'register' ? ' login-tab-btn--active' : ''}`}
             onClick={() => handleTabChange('register')}
           >
-            注册<span className="login-tab-dot" />
+            注册
           </button>
-          <div className="login-tab-indicator" style={{ left: activeTab === 'login' ? '0%' : '50%' }} />
         </div>
 
         {/* 登录表单 */}
-        <div style={{ display: activeTab === 'login' ? 'block' : 'none' }}>
+        <div className="login-panel" style={{ display: activeTab === 'login' ? 'block' : 'none' }}>
           <Form
             form={loginForm}
             className="login-form"
@@ -298,11 +395,12 @@ const Login: React.FC = () => {
         </div>
 
         {/* 注册表单 */}
-        <div style={{ display: activeTab === 'register' ? 'block' : 'none' }}>
+        <div className="login-panel" style={{ display: activeTab === 'register' ? 'block' : 'none' }}>
           <Form
             form={registerForm}
             className="login-form"
             onFinish={registerReq}
+            onValuesChange={onRegisterValuesChange}
             footer={
               <Button block color="primary" type="submit" size="large" className="login-submit-btn">
                 注 册
@@ -360,6 +458,10 @@ const Login: React.FC = () => {
               </Radio.Group>
             </Form.Item>
 
+            <Form.Item label="头像" name="avatarPath" rules={[{ required: true, message: '请选择头像' }]}>
+              <AvatarField gender={registerGender} />
+            </Form.Item>
+
             {/* 阵营字段（暂时注释）
             <Form.Item name="campType" label="阵营" rules={[{ required: true, message: '请选择支持阵营' }]}>
               ...
@@ -380,6 +482,7 @@ const Login: React.FC = () => {
           </Form>
         </div>
 
+      </div>
       </div>
 
       <div className="login-footer">

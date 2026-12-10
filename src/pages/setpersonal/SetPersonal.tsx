@@ -1,8 +1,9 @@
 import { useState, useEffect, RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TextArea, NavBar, Form, Button, Input, Card, Avatar, Popup, Tabs, Toast, Radio, Space, DatePicker, DatePickerRef, Picker } from 'antd-mobile';
+import { TextArea, NavBar, Form, Button, Input, Card, Avatar, Toast, Radio, Space, DatePicker, DatePickerRef, Picker } from 'antd-mobile';
 import '@/pages/setpersonal/SetPersonal.less';
-import avatars from '@/common/avatar';
+import avatars, { isFemaleAvatar } from '@/common/avatar';
+import AvatarPicker from '@/components/avatarpicker/AvatarPicker';
 import { Request_UpdatePlayerInfo, PersonalUpdateRequestType } from '@/pages/setpersonal/api';
 //全局状态管理
 import useStore from '@/zustand/store';
@@ -82,26 +83,6 @@ const SetPersonal: React.FC = () => {
     setVisible(false)
   }
 
-  //头像库内容
-  const avatarGallery = (
-    <div className="avatar-list">
-      <Tabs activeLineMode="fixed" className="tabs-personal">
-        <Tabs.Tab title="系统头像" key="classic" style={{fontSize:'28px'}}>
-          <div className="avatar-gallery">
-            {
-              Object.keys(avatars).map((index) => (
-                <Avatar className="avatar-style" key={index} src={avatars[index]} onClick={() => choose(index)} />
-              ))
-            }
-          </div>
-        </Tabs.Tab>
-
-
-      </Tabs>
-
-    </div>
-  )
-
   return (
     <>
       <div className="set-personal">
@@ -117,16 +98,13 @@ const SetPersonal: React.FC = () => {
 
             <div className="button-container">
               <Button onClick={() => { setVisible(true) }} className="change-avatar-button" block color="primary" type="submit" size="middle">替换</Button>
-              <Popup
-                showCloseButton
+              <AvatarPicker
                 visible={visible}
-                onMaskClick={() => { setVisible(false) }}
+                value={playerInfo?.avatarPath}
+                firstGender={isFemaleAvatar(playerInfo?.avatarPath) ? 0 : 1}
+                onSelect={choose}
                 onClose={() => { setVisible(false) }}
-                position='top'
-                bodyStyle={{ height: '50vh', padding: 0 }}
-              >
-                {avatarGallery}
-              </Popup>
+              />
             </div>
           </div>
         </Card>

@@ -1,133 +1,405 @@
-// ================================
-// 灰亚新闻 · 登录注册页 · 蓝白主题
-// ================================
-@theme: #1890ff;
-
+// =====================================================
+// 灰亚新闻 · 登录注册页
+// 主色沿用全站 #1890ff；深蓝报头 + 3D 地球 + 白色卡片
+// =====================================================
 @primary: #1890ff;
-@primary-light: #1890ff;
-@primary-bg: #f0f6ff;
-@primary-border: #d1e0f7;
-@text-main: #1e3a5f;
-@text-muted: #6b91c7;
-@text-hint: #9db8d8;
+@primary-deep: #0958d9;
+@primary-light: #40a9ff;
+@cyan: #36cfc9;
+@navy: #061a3a;
+@text-main: #0b2447;
+@text-label: #3a4b66;
+@text-muted: #7a8ca8;
+@text-hint: #a8b6cb;
+@field-bg: #f5f8fd;
+@field-border: #dbe6f5;
+@serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 
-// ---- 整页容器 ----
+// ---------------- 整页容器 ----------------
+// 移动端 .inner-app 是 overflow:hidden，页面自己负责滚动
 .login-page {
-  margin: 15px;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 0px 16px 40px;
-  position: static;  // 不用 relative，避免影响 fixed 弹出层的定位基准
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(120% 60% at 50% 100%, rgba(24, 144, 255, 0.08), transparent 70%),
+    #eef3fa;
 }
 
-.login-bg-circle {
-  display: none; // 父级不再是 relative，装饰圆隐藏掉，不影响布局
+// ---------------- 顶部报头 ----------------
+.login-hero {
+  position: relative;
+  overflow: hidden;
+  padding: calc(14px + env(safe-area-inset-top)) 0 52px;
+  background: linear-gradient(160deg, @navy 0%, #0b3270 55%, #1167c9 100%);
+  color: #fff;
+
+  // 3D 透视网格地面
+  &__grid {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -30%;
+    height: 90%;
+    background-image:
+      linear-gradient(rgba(64, 169, 255, 0.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(64, 169, 255, 0.28) 1px, transparent 1px);
+    background-size: 34px 34px;
+    transform: perspective(260px) rotateX(62deg);
+    transform-origin: center bottom;
+    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+    mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+    animation: login-grid-move 2.4s linear infinite;
+    pointer-events: none;
+  }
+
+  &__glow {
+    position: absolute;
+    right: -40px;
+    top: -30px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(64, 169, 255, 0.45), transparent 65%);
+    filter: blur(6px);
+    pointer-events: none;
+  }
 }
 
-// ---- 卡片 ----
-.login-card {
-  background: #fff;
-  border-radius: 20px;
-  box-shadow: 0 8px 40px rgba(37, 99, 235, 0.1), 0 2px 8px rgba(37, 99, 235, 0.06);
-  width: 100%;
-  max-width: 440px;
-  padding: 10px 20px 10px;
+// ---------------- 3D 线框地球 ----------------
+.login-globe {
+  position: absolute;
+  right: 22px;
+  top: calc(44px + env(safe-area-inset-top));
+  width: 104px;
+  height: 104px;
+  perspective: 600px;
+  pointer-events: none;
+
+  i { display: block; }
+
+  &__core {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%,
+        rgba(145, 213, 255, 0.55) 0%,
+        rgba(24, 144, 255, 0.28) 42%,
+        rgba(6, 26, 58, 0.2) 72%);
+    box-shadow:
+      0 0 36px rgba(24, 144, 255, 0.55),
+      inset -10px -14px 28px rgba(3, 16, 40, 0.65);
+  }
+
+  &__spin {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: login-globe-spin 14s linear infinite;
+  }
+
+  &__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(145, 213, 255, 0.55);
+
+    &--m1 { transform: rotateY(0deg); }
+    &--m2 { transform: rotateY(45deg); }
+    &--m3 { transform: rotateY(90deg); }
+    &--m4 { transform: rotateY(135deg); }
+    &--eq {
+      transform: rotateX(90deg);
+      border-color: rgba(54, 207, 201, 0.75);
+      box-shadow: 0 0 8px rgba(54, 207, 201, 0.5);
+    }
+  }
+
+  // 卫星轨道
+  &__orbit {
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    border: 1px dashed rgba(54, 207, 201, 0.45);
+    animation: login-orbit 6s linear infinite;
+  }
+
+  &__sat {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: @cyan;
+    box-shadow: 0 0 10px 2px rgba(54, 207, 201, 0.9);
+  }
+
+  // 东南亚热点
+  &__ping {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ff7a45;
+    box-shadow: 0 0 8px #ff7a45;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 122, 69, 0.8);
+      animation: login-ping 2s ease-out infinite;
+    }
+
+    &--1 { left: 58%; top: 44%; }
+    &--2 { left: 68%; top: 58%; &::after { animation-delay: 0.6s; } }
+    &--3 { left: 47%; top: 62%; &::after { animation-delay: 1.2s; } }
+  }
+}
+
+// ---------------- 报头文字 ----------------
+.login-masthead {
   position: relative;
   z-index: 1;
-}
+  padding: 0 150px 0 18px;
 
-// ---- Logo ----
-.login-logo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 1px;
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(200, 225, 255, 0.75);
+  }
 
-  &__img {
-    width: 62px;
-    height: 62px;
+  &__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(245, 34, 45, 0.18);
+    border: 1px solid rgba(255, 77, 79, 0.55);
+    color: #ff7875;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+
+    i {
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #ff4d4f;
+      animation: login-blink 1.2s ease-in-out infinite;
+    }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  &__logo {
+    width: 44px;
+    height: 44px;
     object-fit: contain;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.4);
+    box-sizing: border-box;
   }
 
   &__name {
-    font-size: 20px;
+    font-family: @serif;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 5px;
+    color: #fff;
+    text-shadow: 0 2px 14px rgba(64, 169, 255, 0.6);
+    white-space: nowrap;
+  }
+
+  &__en {
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 3.6px;
+    color: rgba(145, 213, 255, 0.85);
+    white-space: nowrap;
+  }
+
+  // 报纸式双线
+  &__rule {
+    margin-top: 12px;
+    height: 3px;
+    border-top: 2px solid rgba(255, 255, 255, 0.75);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  }
+}
+
+// ---------------- 滚动速递条 ----------------
+.login-ticker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin: 40px 18px 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(145, 213, 255, 0.2);
+
+  &__tag {
+    flex-shrink: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 9px;
+    background: linear-gradient(135deg, #ff4d4f, #cf1322);
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  &__track {
+    flex: 1;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  &__inner {
+    display: inline-flex;
+    white-space: nowrap;
+    font-size: 12px;
+    color: rgba(225, 238, 255, 0.9);
+    letter-spacing: 1px;
+    animation: login-ticker 16s linear infinite;
+
+    span { padding-left: 10px; }
+    em { font-style: normal; color: @cyan; margin: 0 9px; }
+  }
+}
+
+// ---------------- 卡片 ----------------
+.login-stage {
+  position: relative;
+  z-index: 2;
+  margin-top: -36px;
+  padding: 0 14px;
+  perspective: 1200px;
+}
+
+.login-card {
+  position: relative;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px 16px 6px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 22px 50px -14px rgba(7, 40, 100, 0.38),
+    0 6px 16px rgba(24, 144, 255, 0.1);
+  transform-origin: center top;
+  animation: login-card-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  // 顶部流光
+  &__beam {
+    position: absolute;
+    top: -1px;
+    left: 18px;
+    right: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, @primary, @cyan, @primary, transparent);
+    background-size: 200% 100%;
+    animation: login-beam 3s linear infinite;
+  }
+
+  &__head { padding: 0 4px; }
+
+  &__title {
+    font-family: @serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 2px;
     color: @text-main;
-    letter-spacing: 4px;
   }
 
   &__sub {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 12.5px;
     color: @text-muted;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
   }
 }
 
-// ---- Tab 栏 ----
+// ---------------- Tab（分段控件） ----------------
 .login-tab-bar {
+  position: relative;
   display: flex;
-  border-bottom: 2px solid #e8f0fc;
-  position: relative;
-  margin-bottom: 8px;
-}
-
-.login-tab-btn {
-  flex: 1;
-  border: none;
-  background: transparent;
-  padding: 20px 0 5px;
-  font-size: 16px;
-  font-weight: 500;
-  color: @text-hint;
-  cursor: pointer;
-  position: relative;
-  letter-spacing: 4px;
-  transition: color 0.25s;
-
-  &--active {
-    color: rgb(37, 94, 169);
-    font-weight: 700;
-  }
-
-  .login-tab-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    background: @primary-light;
-    border-radius: 50%;
-    margin-left: 4px;
-    vertical-align: middle;
-    margin-bottom: 2px;
-    opacity: 0;
-    transform: scale(0);
-    transition: opacity 0.2s, transform 0.2s;
-  }
-
-  &--active .login-tab-dot {
-    opacity: 1;
-    transform: scale(1);
-  }
+  margin: 16px 0 10px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef4fc;
+  box-shadow: inset 0 1px 3px rgba(11, 36, 71, 0.08);
 }
 
 .login-tab-indicator {
   position: absolute;
-  bottom: -2px;
-  height: 3px;
-  width: 50%;
-  border-radius: 2px 2px 0 0;
-  background: linear-gradient(90deg, @primary, @primary-light);
-  transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2), 0 1px 2px rgba(11, 36, 71, 0.08);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-// ---- antd-mobile Form 完整覆盖 ----
-// 策略：不动 adm-input 本身的 overflow/border，
-// 改为在 adm-form-item-child-inner 上画边框，让 adm-input 透明贴合其中
-.login-form {
+.login-tab-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 36px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 6px;
+  text-indent: 6px;
+  color: @text-muted;
+  cursor: pointer;
+  transition: color 0.25s;
+  -webkit-tap-highlight-color: transparent;
 
+  &--active {
+    color: @primary;
+    font-weight: 700;
+  }
+}
+
+// 切换时的 3D 翻入（display:none → block 会重新触发动画）
+.login-panel {
+  animation: login-panel-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: center top;
+}
+
+// ---------------- antd-mobile Form 覆盖 ----------------
+.login-form {
   .adm-list {
     background: transparent;
     --border-top: none;
@@ -148,56 +420,56 @@
   }
 
   .adm-list-item-content {
+    border-top: none !important;
     border-bottom: none !important;
     padding: 0 !important;
     align-items: center;
-    min-height: 48px;
+    min-height: 50px;
   }
 
   .adm-list-item-content-prefix {
-    width: 56px !important;
-    min-width: 56px !important;
+    width: 52px !important;
+    min-width: 52px !important;
     flex-shrink: 0 !important;
-    padding-right: 5px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
+    padding-right: 4px;
+    margin-left: 4px;
     display: flex;
     align-items: center;
-    margin-left: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    color: @text-label;
   }
 
   .adm-list-item-content-main {
     flex: 1 !important;
     min-width: 0 !important;
-    padding: 4px 20px 4px 0 !important;
+    padding: 4px 0 !important;
   }
 
-  .adm-form-item-child {
-    width: 100% !important;
-  }
+  .adm-form-item-child { width: 100% !important; }
 
-  // ✅ 边框画在这一层，不碰 adm-input 的 overflow
+  // 输入框外壳
   .adm-form-item-child-inner {
     width: 100% !important;
     display: flex !important;
     align-items: center !important;
-    height: 40px;
-    background: #f7faff;
-    border: 1.5px solid @primary-border;
-    border-radius: 9px;
+    height: 42px;
     padding: 0 12px;
     box-sizing: border-box;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    border-radius: 10px;
+    background: @field-bg;
+    border: 1px solid @field-border;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 
     &:focus-within {
-      border-color: @primary-light;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
       background: #fff;
+      border-color: @primary;
+      box-shadow:
+        0 0 0 3px rgba(24, 144, 255, 0.14),
+        0 8px 18px -8px rgba(24, 144, 255, 0.45);
     }
   }
 
-  // adm-input 本身只做透明容器，不加任何 border/overflow
   .adm-input {
     flex: 1 !important;
     min-width: 0 !important;
@@ -217,198 +489,316 @@
       background: transparent !important;
       border: none !important;
       outline: none !important;
-      font-size: 16px !important; // >=16px 防止手机自动放大
+      font-size: 16px !important; // >=16px 防止 iOS 自动放大
       color: @text-main !important;
 
-      &::placeholder {
-        color: @text-hint;
-        font-size: 16px;
-      }
+      &::placeholder { color: @text-hint; font-size: 15px; }
     }
   }
 
   .adm-list-item-description { display: none !important; }
 
   .adm-form-item {
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     padding: 0;
-  }
-
-  .adm-form-item-label {
-    font-size: 14px;
-    font-weight: 500;
-    color: #374151;
   }
 
   .adm-form-item-feedback-error {
     font-size: 12px;
-    color: #ef4444;
-    padding-left: 64px;
+    color: #f5222d;
+    padding-left: 56px;
     margin-top: 2px;
   }
 
-  .adm-form-footer {
-    padding: 16px 0 8px;
-  }
-}
+  .adm-form-footer { padding: 14px 0 10px; }
 
-// ---- 验证码行：antd-mobile Input + 图片横排 ----
-.login-captcha-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-
-  // 验证码用 antd-mobile Input，保持和其他框一致的视觉
-  .adm-form-item-child-inner {
-    padding-right: 0 !important;
-  }
-
-  .adm-input {
-    flex: 1 !important;
-    min-width: 0 !important;
-    width: auto !important;
-    height: 40px !important;
+  // 生日：外壳去掉边框，由三个下拉框自己画
+  .adm-form-item-child-inner:has(.birth-select-row) {
     background: transparent !important;
     border: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
     box-shadow: none !important;
+    padding: 0 !important;
+    height: auto !important;
+  }
 
-    .adm-input-element {
-      font-size: 16px !important;
-      color: @text-main !important;
-      &::placeholder { color: @text-hint; font-size: 16px; }
-    }
+  // 性别：外壳去掉边框
+  .adm-form-item-child-inner:has(.adm-radio-group),
+  .adm-form-item-child-inner:has(.adm-radio) {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 4px !important;
+  }
+
+  .adm-radio-icon { border-color: #c5d5ea !important; }
+
+  .adm-radio.adm-radio-checked .adm-radio-icon {
+    background: @primary !important;
+    border-color: @primary !important;
+    box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.15);
   }
 }
 
-
-// ---- 生日三下拉框 ----
-// 让包裹 BirthPicker 的 child-inner 不显示边框背景，避免"输入框套下拉框"
-.birth-select-row {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-
-  // 向上找到 child-inner，清除它的边框和背景
-  & {
-    // 通过在 less 里直接覆盖父级：用组合选择器
-  }
-}
-
-// 包含 birth-select-row 的 child-inner 去掉边框
-.adm-form-item-child-inner:has(.birth-select-row) {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  height: auto !important;
-}
-
-.birth-select {
-  flex: 1;
-  height: 40px;
-  border: 1.5px solid @primary-border;
-  border-radius: 9px;
-  background: #f7faff;
-  color: @text-main;
-  font-size: 14px;
-  padding: 0 6px;
-  outline: none;
-  appearance: auto;
-  cursor: pointer;
-  transition: border-color 0.2s;
-
-  &:focus {
-    border-color: @primary-light;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
-    background: #fff;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-}
-
-// ---- 原生 input 样式（替代 antd-mobile Input，解决中文输入法重复问题）----
+// ---------------- 原生输入框（解决中文输入法重复） ----------------
 .login-native-input {
   width: 100%;
   height: 40px;
   line-height: 40px;
-  font-size: 16px !important; // >=16px 防止手机自动放大
+  font-size: 16px !important;
   color: @text-main;
   background: transparent;
   border: none;
   outline: none;
   padding: 0;
   box-sizing: border-box;
+  -webkit-appearance: none;
 
-  &::placeholder {
+  &::placeholder { color: @text-hint; font-size: 15px; }
+}
+
+// ---------------- 验证码 ----------------
+.login-captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.login-form .adm-form-item-child-inner:has(.login-captcha-row) {
+  padding-right: 3px !important;
+}
+
+.login-captcha-img {
+  flex-shrink: 0;
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+  box-shadow: 0 0 0 1px @field-border;
+}
+
+// ---------------- 注册头像 ----------------
+.avatar-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &__img,
+  &__empty {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(24, 144, 255, 0.45);
+  }
+
+  &__img { object-fit: cover; }
+
+  &__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f1fc;
+    color: @primary;
+    font-size: 18px;
+  }
+
+  &__text {
+    flex: 1;
+    font-size: 15px;
+    color: @text-muted;
+  }
+
+  &__arrow {
+    font-size: 20px;
     color: @text-hint;
-    font-size: 16px;
   }
 }
 
-// 验证码图片
-.login-captcha-img {
-  border-radius: 8px;
-  border: 1.5px solid @primary-border;
+// ---------------- 生日三下拉框 ----------------
+.birth-select-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.birth-select {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid @field-border;
+  background: @field-bg;
+  color: @text-main;
+  font-size: 14px;
+  outline: none;
   cursor: pointer;
-  display: block;
-  flex-shrink: 0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    background: #fff;
+    border-color: @primary;
+    box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.14);
+  }
+
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
-// ---- Radio ----
-.adm-radio-icon {
-  border-color: @primary-border !important;
-}
-
-.adm-radio.adm-radio-checked .adm-radio-icon {
-  background: @primary-light !important;
-  border-color: @primary-light !important;
-}
-
-// ---- 提交按钮 ----
+// ---------------- 提交按钮 ----------------
 .login-submit-btn {
-  background: linear-gradient(90deg, @primary 0%, @primary-light 100%) !important;
+  position: relative;
+  overflow: hidden;
+  height: 46px !important;
   border: none !important;
-  border-radius: 10px !important;
-  height: 44px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, @primary-light 0%, @primary 45%, @primary-deep 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 24px -10px rgba(24, 144, 255, 0.75) !important;
   font-size: 16px !important;
-  font-weight: 500 !important;
-  letter-spacing: 4px !important;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.22) !important;
+  font-weight: 700 !important;
+  letter-spacing: 8px !important;
+  text-indent: 8px;
   --background-color: transparent !important;
   --border-color: transparent !important;
+  transition: transform 0.15s, box-shadow 0.15s;
 
-  &:active { opacity: 0.9; transform: scale(0.985); }
+  // 扫光
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    animation: login-shine 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  &:active {
+    transform: translateY(1px) scale(0.99);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 6px 14px -8px rgba(24, 144, 255, 0.75) !important;
+  }
 }
 
-// ---- 底部 ----
+// ---------------- 底部 ----------------
 .login-footer {
   text-align: center;
-  margin-top: 15px;
-  z-index: 1;
+  padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
 
   &__domain {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     font-size: 13px;
-    font-weight: 600;
-    color: @text-muted;
-    letter-spacing: 0.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: @primary;
+
+    &::before, &::after {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(24, 144, 255, 0.6));
+    }
+    &::after { transform: scaleX(-1); }
   }
 
   &__slogan {
-    margin-top: 4px;
-    font-size: 11.5px;
-    color: @text-hint;
+    margin-top: 5px;
+    font-size: 11px;
+    color: #93a4bd;
     letter-spacing: 0.5px;
   }
 }
 
-// ---- PC 端 ----
+// ---------------- 动画 ----------------
+@keyframes login-grid-move {
+  from { background-position: 0 0; }
+  to { background-position: 0 34px; }
+}
+
+@keyframes login-globe-spin {
+  from { transform: rotateZ(-20deg) rotateX(-12deg) rotateY(0deg); }
+  to { transform: rotateZ(-20deg) rotateX(-12deg) rotateY(360deg); }
+}
+
+@keyframes login-orbit {
+  from { transform: rotateX(72deg) rotateY(-14deg) rotateZ(0deg); }
+  to { transform: rotateX(72deg) rotateY(-14deg) rotateZ(360deg); }
+}
+
+@keyframes login-ping {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+@keyframes login-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes login-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes login-beam {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+@keyframes login-card-in {
+  from { opacity: 0; transform: rotateX(16deg) translateY(28px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-panel-in {
+  from { opacity: 0; transform: perspective(900px) rotateY(-10deg) translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes login-shine {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-hero__grid,
+  .login-globe__spin,
+  .login-globe__orbit,
+  .login-globe__ping::after,
+  .login-ticker__inner,
+  .login-card,
+  .login-card__beam,
+  .login-panel,
+  .login-submit-btn::after {
+    animation: none !important;
+  }
+}
+
+// ---------------- 小屏 / PC ----------------
+@media screen and (max-width: 360px) {
+  .login-masthead { padding-right: 128px; }
+  .login-masthead__name { font-size: 23px; letter-spacing: 3px; }
+  .login-globe { width: 96px; height: 96px; right: 14px; }
+}
+
 @media screen and (min-width: 768px) {
-  .login-card { padding: 32px 32px 16px; }
-  .login-logo__name { font-size: 24px; }
+  .login-page { overflow: visible; }
+  .login-hero { padding-bottom: 60px; }
+  .login-masthead { padding-left: 32px; }
+  .login-ticker { margin-left: 32px; margin-right: 32px; }
+  .login-globe { width: 140px; height: 140px; right: 40px; }
+  .login-card { padding: 26px 28px 10px; }
 }
